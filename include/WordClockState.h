@@ -305,7 +305,19 @@ struct GLOBAL {
     uint8_t fireSparking;
     uint8_t minuteLedCount;
     uint8_t telnetEnabled;
+    uint8_t ledDitherBits;    // parallel strands only
+    uint16_t ledMaxMilliamps; // parallel strands only
+    uint8_t ledGamma;         // parallel strands only
 };
+
+constexpr uint16_t LED_MILLIAMPS_MIN = 500;
+constexpr uint16_t LED_MILLIAMPS_MAX = 9999;
+
+inline bool ledOutputIsValid(uint32_t bits, uint32_t milliamps,
+                             uint32_t gamma) {
+    return bits <= 3 && milliamps >= LED_MILLIAMPS_MIN &&
+           milliamps <= LED_MILLIAMPS_MAX && gamma <= 1;
+}
 extern GLOBAL G;
 
 // Brightness related variables
@@ -450,6 +462,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_SECONDS_FRAME = 110,
     COMMAND_SET_FIRE = 111,
     COMMAND_SET_TELNET = 112,
+    COMMAND_SET_LED_OUTPUT = 113,
 
     COMMAND_SPEED = 152,
 

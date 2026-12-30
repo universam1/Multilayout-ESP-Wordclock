@@ -296,6 +296,14 @@ let TRANSLATION_HU = {
 			"duplicate": "Minden pin csak egyszer használható.",
 			"save": "Beállítás mentése"
 		},
+		"led-output": {
+			"h2": "LED output",
+			"gamma": "Gamma correction",
+			"on": "On",
+			"off": "Off",
+			"dither": "Dithering",
+			"current": "Current limit (mA)"
+		},
 		"whitetype": {
 			"h2": "Fehér LED típusa",
 			"in-border": "RGBW sávok fehér LED típusának beállítása",

@@ -296,6 +296,14 @@ let TRANSLATION_IT = {
 			"duplicate": "Ogni pin può essere usato una sola volta.",
 			"save": "Salva le impostazioni"
 		},
+		"led-output": {
+			"h2": "LED output",
+			"gamma": "Gamma correction",
+			"on": "On",
+			"off": "Off",
+			"dither": "Dithering",
+			"current": "Current limit (mA)"
+		},
 		"whitetype": {
 			"h2": "Tipo LED bianco",
 			"in-border": "Impostazione del tipo di striscia LED bianca RGBW",

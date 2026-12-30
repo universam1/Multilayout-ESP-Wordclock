@@ -296,6 +296,14 @@ let TRANSLATION_DE_DE = {
 			"duplicate": "Jeder Pin darf nur einmal verwendet werden.",
 			"save": "Einstellung speichern"
 		},
+		"led-output": {
+			"h2": "LED-Ausgabe",
+			"gamma": "Gammakorrektur",
+			"on": "Ein",
+			"off": "Aus",
+			"dither": "Dithering",
+			"current": "Stromgrenze (mA)"
+		},
 		"whitetype": {
 			"h2": "Typ der Weiß LED",
 			"in-border": "Einstellung des Types der Weißen LED des RGBW Stripes",

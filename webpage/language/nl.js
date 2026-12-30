@@ -296,6 +296,14 @@ let TRANSLATION_NL = {
 			"duplicate": "Elke pin mag maar één keer worden gebruikt.",
 			"save": "Opslaan"
 		},
+		"led-output": {
+			"h2": "LED output",
+			"gamma": "Gamma correction",
+			"on": "On",
+			"off": "Off",
+			"dither": "Dithering",
+			"current": "Current limit (mA)"
+		},
 		"whitetype": {
 			"h2": "Type witte LED",
 			"in-border": "Instelling van het type witte LED van de RGBW-strip",

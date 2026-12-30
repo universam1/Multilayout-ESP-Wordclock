@@ -42,5 +42,27 @@ int main() {
     frame.assign(450 * 3, 256);
     check(currentLimitScale(frame, 4500) == 65536, "dim frames stay as is");
 
+    std::vector<uint16_t> pixel = {65280, 32640, 0};
+    applyLightness(pixel);
+    check(pixel[0] == 65280 && pixel[1] == 32640, "full scale is unchanged");
+    pixel = {32640, 16320, 0};
+    applyLightness(pixel);
+    check(pixel[0] > 11900 && pixel[0] < 12100, "50 % lightness is 18 % light");
+    check(pixel[1] * 2 >= pixel[0] - 1 && pixel[1] * 2 <= pixel[0] + 1,
+          "the colour keeps its ratios");
+
+    bool distinct = true;
+    for (int percent = 1; percent <= 100; percent++) {
+        pixel = {static_cast<uint16_t>(percent * 65280 / 100), 0, 0};
+        applyLightness(pixel);
+        uint32_t eighths = 0;
+        for (uint8_t f = 0; f < 8; f++) {
+            eighths += ditherChannel(pixel[0], 0, f, 3);
+        }
+        const uint32_t step = (pixel[0] + 16) >> 5;
+        distinct = distinct && step > 0 && eighths == (step > 2040 ? 2040 : step);
+    }
+    check(distinct, "every percent step is lit and reaches the LEDs");
+
     return report("parallel output");
 }

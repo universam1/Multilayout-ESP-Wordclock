@@ -40,6 +40,8 @@
  * Default: 15 vertical strips of 30 LEDs on 8 pins, two columns per pin, wired
  * as a U that starts at the bottom.
  *
+ * The last three values are defaults, the web interface can change them.
+ * LED_GAMMA applies the CIE lightness curve to the brightness.
  * LED_DITHER_BITS (0 to 3) adds that many bit of brightness resolution. The
  * pattern repeats after 2^bits frames: with 60 LEDs per strand about 470
  * frames/s, so 3 bit repeat at about 60 Hz. Lower it if dim letters flicker.
@@ -50,6 +52,7 @@
 #define LED_STRAND_LENGTHS 60, 60, 60, 60, 60, 60, 60, 30
 #define LED_DITHER_BITS 3
 #define LED_MAX_MILLIAMPS 4500
+#define LED_GAMMA true
 
 //--------------------------------------------------------------------------
 // Front panel layout

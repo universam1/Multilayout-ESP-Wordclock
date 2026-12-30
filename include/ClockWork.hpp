@@ -299,8 +299,7 @@ void ClockWork::initLedStrip(uint8_t num) {
                       sizeof(strandPins),
                   "one length per strand pin");
     activeLedStrip = new ParallelLedStripAdapter(
-        ledCount, strandPins, strandLengths, sizeof(strandPins), LED_DITHER_BITS,
-        LED_MAX_MILLIAMPS);
+        ledCount, strandPins, strandLengths, sizeof(strandPins));
 #else
 #if defined(ESP32)
     pinMode(G.hardwarePins.led, OUTPUT);
@@ -1534,7 +1533,7 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_REQUEST_CONFIG_VALUES: {
-        DynamicJsonDocument config(1536);
+        DynamicJsonDocument config(1792);
         config["command"] = "config";
         config["ssid"] = network.getSSID();
         config["timeserver"] = G.timeserver;
@@ -1583,6 +1582,14 @@ void ClockWork::loop(struct tm &tm) {
         config["bootShowIP"] = G.bootShowIP;
         config["telnetAvailable"] = !WEB_PROTECTED;
         config["telnetEnabled"] = G.telnetEnabled == 1;
+#if defined(LED_STRAND_PINS) && defined(CONFIG_IDF_TARGET_ESP32)
+        config["ledStrands"] = true;
+#else
+        config["ledStrands"] = false;
+#endif
+        config["ledDitherBits"] = G.ledDitherBits;
+        config["ledMaxMilliamps"] = G.ledMaxMilliamps;
+        config["ledGamma"] = G.ledGamma;
         config["ledPin"] = G.hardwarePins.led;
         config["powerButtonPin"] = G.hardwarePins.powerButton;
         config["modeButtonPin"] = G.hardwarePins.modeButton;
@@ -1721,6 +1728,7 @@ void ClockWork::loop(struct tm &tm) {
 
     case COMMAND_SET_AUTO_BRIGHT:
     case COMMAND_SET_WHITETYPE:
+    case COMMAND_SET_LED_OUTPUT:
     case COMMAND_SET_TIME_MANUAL:
     case COMMAND_SET_LAYOUT_VARIANT: {
         eeprom::write();

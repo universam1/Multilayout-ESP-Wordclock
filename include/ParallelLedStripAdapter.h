@@ -18,10 +18,9 @@ private:
     Strand *strands[MAX_STRANDS] = {nullptr};
     uint16_t lengths[MAX_STRANDS] = {0};
     uint8_t strandCount;
-    uint8_t ditherBits;
-    uint32_t maxMilliamps;
 
     std::vector<uint16_t> drawing; // written by the clock
+    std::vector<uint16_t> prepared; // corrected copy of drawing
     std::vector<uint16_t> latched; // handed over by show()
     std::vector<uint16_t> sending; // owned by the refresh task
     uint32_t latchedScale = 65536;
@@ -45,6 +44,7 @@ private:
             const uint32_t scale = latchedScale;
             portEXIT_CRITICAL(&lock);
 
+            const uint8_t bits = G.ledDitherBits;
             const uint16_t ledCount = sending.size() / 3;
             for (uint16_t led = 0; led < ledCount; led++) {
                 const StrandPos pos =
@@ -54,7 +54,7 @@ private:
                     const uint16_t value =
                         (static_cast<uint64_t>(sending[led * 3 + c]) * scale) >>
                         16;
-                    out[c] = ditherChannel(value, led, frame, ditherBits);
+                    out[c] = ditherChannel(value, led, frame, bits);
                 }
                 strands[pos.strand]->SetPixelColor(
                     pos.index, RgbColor(out[0], out[1], out[2]));
@@ -73,11 +73,10 @@ private:
 
 public:
     ParallelLedStripAdapter(uint16_t ledCount, const uint8_t *pins,
-                            const uint16_t *strandLengths, uint8_t count,
-                            uint8_t bits, uint32_t limitMilliamps)
+                            const uint16_t *strandLengths, uint8_t count)
         : strandCount(count > MAX_STRANDS ? MAX_STRANDS : count),
-          ditherBits(bits > 3 ? 3 : bits), maxMilliamps(limitMilliamps),
-          drawing(ledCount * 3, 0), latched(ledCount * 3, 0),
+          drawing(ledCount * 3, 0), prepared(ledCount * 3, 0),
+          latched(ledCount * 3, 0),
           sending(ledCount * 3, 0) {
         uint16_t remaining = ledCount;
         for (uint8_t s = 0; s < strandCount; s++) {
@@ -120,9 +119,13 @@ public:
     void clearPixel(uint16_t index) override { set(index, 0, 0, 0); }
 
     void show() override {
-        const uint32_t scale = currentLimitScale(drawing, maxMilliamps);
+        prepared = drawing;
+        if (G.ledGamma) {
+            applyLightness(prepared);
+        }
+        const uint32_t scale = currentLimitScale(prepared, G.ledMaxMilliamps);
         portENTER_CRITICAL(&lock);
-        latched = drawing;
+        latched = prepared;
         latchedScale = scale;
         portEXIT_CRITICAL(&lock);
     }

@@ -92,6 +92,7 @@ const CMD = {
 	SET_SECONDS_FRAME: 110,
 	SET_FIRE: 111,
 	SET_TELNET: 112,
+	SET_LED_OUTPUT: 113,
 	SPEED: 152,
 
 	// Requests
@@ -445,6 +446,11 @@ function initWebsocket() {
 				document.getElementById("colortype").value = data.colortype;
 				setSelectedSymbol(data.bitmapSymbol);
 				document.getElementById("led-pin").value = data.ledPin;
+				document.getElementById("led-dither").value = data.ledDitherBits;
+				document.getElementById("led-milliamps").value = data.ledMaxMilliamps;
+				document.getElementById("led-gamma").value = data.ledGamma;
+				enableSpecific("specific-led-strands", data.ledStrands);
+				enableSpecific("specific-single-strip", !data.ledStrands);
 				document.getElementById("power-button-pin").value = data.powerButtonPin;
 				document.getElementById("mode-button-pin").value = data.modeButtonPin;
 				document.getElementById("speed-button-pin").value = data.speedButtonPin;
@@ -1356,6 +1362,23 @@ document.addEventListener("DOMContentLoaded", function() {
 			debugMessage(`SecondsFrameLedCount${debugMessageReconfigured}`);
 		});
 	}
+
+	["led-dither", "led-milliamps", "led-gamma"].forEach((id) => {
+		const element = document.getElementById(id);
+		if (element) {
+			element.addEventListener("change", function() {
+				const milliamps = document.getElementById("led-milliamps");
+				if (!milliamps.reportValidity()) {
+					return;
+				}
+				sendCmd(CMD.SET_LED_OUTPUT,
+					nstr(document.getElementById("led-dither").value) +
+					nstr4(milliamps.value) +
+					nstr(document.getElementById("led-gamma").value));
+				debugMessage(`LED output${debugMessageReconfigured}`);
+			});
+		}
+	});
 
 	const colorTypeBtn = document.getElementById("colortype-button");
 	if (colorTypeBtn) {

@@ -563,6 +563,22 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 
             //------------------------------------------------------------------------------
 
+        case COMMAND_SET_LED_OUTPUT: {
+            const uint32_t bits = split(payload, length, 3);
+            const uint32_t milliamps = split(payload, length, 6, 4);
+            const uint32_t gamma = split(payload, length, 10);
+            if (ledOutputIsValid(bits, milliamps, gamma)) {
+                G.ledDitherBits = bits;
+                G.ledMaxMilliamps = milliamps;
+                G.ledGamma = gamma;
+            } else {
+                logger.println("Ignoring invalid LED output settings");
+            }
+            break;
+        }
+
+            //------------------------------------------------------------------------------
+
         case COMMAND_SET_WHITETYPE: {
             const uint32_t whiteType = split(payload, length, 3);
             if (whiteTypeIsValid(whiteType)) {

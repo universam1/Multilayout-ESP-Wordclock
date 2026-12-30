@@ -894,12 +894,35 @@
                 </div>
                 <!-- Specific RGBW End-->
 
+                <div class="box specific-led-strands">
+                    <h2 data-i18next="settings.led-output.h2"></h2>
+                    <form class="pure-form pure-form-aligned">
+                        <div class="pure-control-group">
+                            <label for="led-gamma" data-i18next="settings.led-output.gamma"></label><select id="led-gamma" size="1">
+                                <option value="1" data-i18next="settings.led-output.on"></option>
+                                <option value="0" data-i18next="settings.led-output.off"></option>
+                            </select>
+                        </div>
+                        <div class="pure-control-group">
+                            <label for="led-dither" data-i18next="settings.led-output.dither"></label><select id="led-dither" size="1">
+                                <option value="0">0</option>
+                                <option value="1">+1 Bit</option>
+                                <option value="2">+2 Bit</option>
+                                <option value="3">+3 Bit</option>
+                            </select>
+                        </div>
+                        <div class="pure-control-group">
+                            <label for="led-milliamps" data-i18next="settings.led-output.current"></label><input id="led-milliamps" type="number" min="500" max="9999" step="100" required>
+                        </div>
+                    </form>
+                </div>
+
                 <div class="box">
                     <h2 data-i18next="settings.hardware-pins.h2"></h2>
                     <form class="pure-form pure-form-aligned">
                         <fieldset>
                             <legend data-i18next="settings.hardware-pins.help"></legend>
-                            <div class="pure-control-group">
+                            <div class="pure-control-group specific-single-strip">
                                 <label for="led-pin" data-i18next="settings.hardware-pins.led-pin"></label><input id="led-pin" type="number" min="0" max="39" step="1" required>
                             </div>
                             <div class="pure-control-group">

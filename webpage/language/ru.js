@@ -296,6 +296,14 @@ let TRANSLATION_RU = {
 			"duplicate": "Каждый GPIO можно использовать только один раз.",
 			"save": "Сохранить настройки"
 		},
+		"led-output": {
+			"h2": "LED output",
+			"gamma": "Gamma correction",
+			"on": "On",
+			"off": "Off",
+			"dither": "Dithering",
+			"current": "Current limit (mA)"
+		},
 		"whitetype": {
 			"h2": "Тип белого светодиода",
 			"in-border": "Настройка типа белого светодиода полосы RGBW",

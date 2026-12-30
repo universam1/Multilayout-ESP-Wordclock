@@ -69,6 +69,31 @@ inline uint8_t ditherChannel(uint16_t value88, uint16_t led, uint8_t frame,
 }
 
 /*
+ * CIE 1931 lightness: makes equal steps of the brightness setting look equal.
+ * It is applied to the brightest channel of each LED and the others follow, so
+ * the colour stays as chosen. A lit LED never drops below one 3 bit step.
+ */
+inline void applyLightness(std::vector<uint16_t> &frame) {
+    for (size_t i = 0; i + 2 < frame.size(); i += 3) {
+        uint16_t max = frame[i];
+        max = frame[i + 1] > max ? frame[i + 1] : max;
+        max = frame[i + 2] > max ? frame[i + 2] : max;
+        if (max == 0) {
+            continue;
+        }
+        const float lightness = max * 100.f / 65280.f;
+        const float root = (lightness + 16.f) / 116.f;
+        const float luminance = lightness <= 8.f ? lightness / 903.3f
+                                                 : root * root * root;
+        float target = luminance * 65280.f;
+        target = target < 32.f ? 32.f : target;
+        for (size_t c = i; c < i + 3; c++) {
+            frame[c] = static_cast<uint16_t>(frame[c] * target / max + 0.5f);
+        }
+    }
+}
+
+/*
  * Scale factor (65536 = 1.0) that keeps the estimated current of a WS2812B
  * frame below the limit: 20 mA per channel at full scale, 1 mA idle per LED.
  */

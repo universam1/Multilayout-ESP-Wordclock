@@ -84,6 +84,7 @@ void ensureFireSettings();
 void ensureEffectSpeed();
 void ensureMinuteVariant();
 void ensureWhiteType();
+void ensureLedOutput();
 void ensureMinuteLedCount();
 void ensureWeatherData();
 
@@ -443,6 +444,19 @@ void ensureWhiteType() {
 
 //------------------------------------------------------------------------------
 
+void ensureLedOutput() {
+    if (ledOutputIsValid(G.ledDitherBits, G.ledMaxMilliamps, G.ledGamma)) {
+        return;
+    }
+
+    logger.println("Invalid LED output settings in EEPROM, restoring defaults");
+    G.ledDitherBits = LED_DITHER_BITS;
+    G.ledMaxMilliamps = LED_MAX_MILLIAMPS;
+    G.ledGamma = LED_GAMMA;
+}
+
+//------------------------------------------------------------------------------
+
 void ensureMinuteLedCount() {
     if (minuteLedCountIsValid(G.minuteLedCount)) {
         return;
@@ -510,6 +524,7 @@ void setup() {
     ensureColorType();
     ensureBuildType();
     ensureWhiteType();
+    ensureLedOutput();
     ensureMinuteLedCount();
 
     //-------------------------------------
@@ -641,6 +656,9 @@ void setup() {
         G.buildTypeDef = DEFAULT_BUILDTYPE;
         G.Colortype = DEFAULT_LEDTYPE;
         G.wType = WHITE_LEDTYPE;
+        G.ledDitherBits = LED_DITHER_BITS;
+        G.ledMaxMilliamps = LED_MAX_MILLIAMPS;
+        G.ledGamma = LED_GAMMA;
 
         G.bootLedBlink = false;
         G.bootLedSweep = BOOT_LEDSWEEP;
