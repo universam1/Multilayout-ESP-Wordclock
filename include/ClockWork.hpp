@@ -299,7 +299,7 @@ void ClockWork::initLedStrip(uint8_t num) {
                       sizeof(strandPins),
                   "one length per strand pin");
     activeLedStrip = new ParallelLedStripAdapter(
-        ledCount, strandPins, strandLengths, sizeof(strandPins), LED_DITHERING,
+        ledCount, strandPins, strandLengths, sizeof(strandPins), LED_DITHER_BITS,
         LED_MAX_MILLIAMPS);
 #else
 #if defined(ESP32)

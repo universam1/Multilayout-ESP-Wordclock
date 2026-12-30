@@ -40,12 +40,15 @@
  * Default: 15 vertical strips of 30 LEDs on 8 pins, two columns per pin, wired
  * as a U that starts at the bottom.
  *
- * LED_DITHERING adds 2 bit of brightness resolution. LED_MAX_MILLIAMPS dims
+ * LED_DITHER_BITS (0 to 3) adds that many bit of brightness resolution. The
+ * pattern repeats after 2^bits frames: with 60 LEDs per strand about 470
+ * frames/s, so 3 bit repeat at about 60 Hz. Lower it if dim letters flicker.
+ * LED_MAX_MILLIAMPS dims
  * the whole frame if its estimated current would exceed this (0 = no limit).
  */
 #define LED_STRAND_PINS 16, 17, 18, 19, 21, 22, 23, 25
 #define LED_STRAND_LENGTHS 60, 60, 60, 60, 60, 60, 60, 30
-#define LED_DITHERING true
+#define LED_DITHER_BITS 3
 #define LED_MAX_MILLIAMPS 4500
 
 //--------------------------------------------------------------------------

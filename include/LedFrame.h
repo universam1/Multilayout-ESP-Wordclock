@@ -47,24 +47,24 @@ inline void hsbTo88(float h, float s, float b, uint16_t &r, uint16_t &g,
 }
 
 /*
- * Output value of one channel in one of four frames (+2 bit). The two LEDs of
- * a letter are neighbours on the chain and use complementary thresholds, so
- * one is brighter while the other is darker. Neighbouring letters are shifted
- * against each other.
+ * Output value of one channel in one frame of a pattern of 2^bits frames,
+ * bits being 0 (off) to 3. The two LEDs of a letter are neighbours on the chain
+ * and use complementary thresholds, so one is brighter while the other is
+ * darker. Neighbouring letters are shifted against each other.
  */
 inline uint8_t ditherChannel(uint16_t value88, uint16_t led, uint8_t frame,
-                             bool dither) {
-    if (!dither) {
-        const uint32_t rounded = (value88 + 128u) >> 8;
-        return rounded > 255 ? 255 : rounded;
-    }
-    static const uint8_t SEQUENCE[4] = {0, 2, 1, 3};
-    const uint16_t value82 = (value88 + 32u) >> 6;
-    uint8_t threshold = SEQUENCE[(frame + (led >> 1)) & 3];
+                             uint8_t bits) {
+    static const uint8_t SEQUENCE[8] = {0, 4, 2, 6, 1, 5, 3, 7};
+    const uint8_t drop = 8 - bits;
+    const uint32_t steps = 1u << bits;
+    const uint32_t value = (value88 + (1u << (drop - 1))) >> drop;
+    // The first 2^bits entries of SEQUENCE, scaled down, are the shorter order.
+    uint32_t threshold = SEQUENCE[(frame + (led >> 1)) & (steps - 1)] >> (3 - bits);
     if (led & 1) {
-        threshold = 3 - threshold;
+        threshold = steps - 1 - threshold;
     }
-    const uint16_t out = (value82 >> 2) + ((value82 & 3) > threshold ? 1 : 0);
+    const uint32_t out =
+        (value >> bits) + ((value & (steps - 1)) > threshold ? 1 : 0);
     return out > 255 ? 255 : out;
 }
 

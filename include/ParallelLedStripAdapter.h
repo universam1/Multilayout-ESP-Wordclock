@@ -14,12 +14,11 @@ class ParallelLedStripAdapter : public LedStripInterface {
 private:
     using Strand = NeoPixelBus<NeoMultiFeature, NeoEsp32RmtNWs2812xMethod>;
     static constexpr uint8_t MAX_STRANDS = 8;
-    static constexpr uint32_t FRAME_MS = 3;
 
     Strand *strands[MAX_STRANDS] = {nullptr};
     uint16_t lengths[MAX_STRANDS] = {0};
     uint8_t strandCount;
-    bool dither;
+    uint8_t ditherBits;
     uint32_t maxMilliamps;
 
     std::vector<uint16_t> drawing; // written by the clock
@@ -40,7 +39,6 @@ private:
 
     void refresh() {
         uint8_t frame = 0;
-        TickType_t wake = xTaskGetTickCount();
         while (running) {
             portENTER_CRITICAL(&lock);
             sending = latched; // same size, so no allocation in here
@@ -56,7 +54,7 @@ private:
                     const uint16_t value =
                         (static_cast<uint64_t>(sending[led * 3 + c]) * scale) >>
                         16;
-                    out[c] = ditherChannel(value, led, frame, dither);
+                    out[c] = ditherChannel(value, led, frame, ditherBits);
                 }
                 strands[pos.strand]->SetPixelColor(
                     pos.index, RgbColor(out[0], out[1], out[2]));
@@ -65,7 +63,9 @@ private:
                 strands[s]->Show();
             }
             frame++;
-            vTaskDelayUntil(&wake, pdMS_TO_TICKS(FRAME_MS));
+            // Show() sleeps until the strand is free again, so the frame
+            // rate is set by the wire. One tick leaves time for the clock.
+            vTaskDelay(1);
         }
         stopped = true;
         vTaskDelete(nullptr);
@@ -74,9 +74,9 @@ private:
 public:
     ParallelLedStripAdapter(uint16_t ledCount, const uint8_t *pins,
                             const uint16_t *strandLengths, uint8_t count,
-                            bool useDithering, uint32_t limitMilliamps)
+                            uint8_t bits, uint32_t limitMilliamps)
         : strandCount(count > MAX_STRANDS ? MAX_STRANDS : count),
-          dither(useDithering), maxMilliamps(limitMilliamps),
+          ditherBits(bits > 3 ? 3 : bits), maxMilliamps(limitMilliamps),
           drawing(ledCount * 3, 0), latched(ledCount * 3, 0),
           sending(ledCount * 3, 0) {
         uint16_t remaining = ledCount;
