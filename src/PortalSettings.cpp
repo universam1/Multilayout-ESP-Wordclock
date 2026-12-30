@@ -38,6 +38,7 @@ const ClockTypeLabel CLOCK_TYPE_LABELS[] = {
     {"de-11-11-v2", "🇩🇪 11 × 11 Version 2"},
     {"de-11-11-v3", "🇩🇪 11 × 11 (panbachi)"},
     {"de-13-13", "🇩🇪 13 × 13"},
+    {"de-15-15", "🇩🇪 15 × 15 minute exact"},
     {"de-16-8", "🇩🇪 16 × 8"},
     {"de-16-18", "🇩🇪 16 × 18"},
     {"de-22-11-weather", "🇩🇪 22 × 11 Weather"},

@@ -356,9 +356,17 @@ void Led::setbyColorMatrix(const ColorMatrix &matrix) {
     for (uint8_t row = 0; row < matrix.rows(); row++) {
         for (uint8_t col = 0; col < matrix.cols(); col++) {
             const RgbfColor &cell = matrix[row][col];
+            const RgbColor rgb(cell.R, cell.G, cell.B);
+            HsbColor color{rgb};
+            // The matrix holds 8 bit. Where a cell shows the configured colour
+            // unchanged, pass that on in full precision for the dithering.
+            const HsbColor exact = getColorbyPositionWithAppliedBrightness(
+                cell.isForeground() ? Foreground : Background);
+            if (RgbColor(exact) == rgb) {
+                color = exact;
+            }
             setPixel(mirroredRow(row, matrix.rows()),
-                     mirroredCol(col, matrix.cols()),
-                     HsbColor{RgbColor(cell.R, cell.G, cell.B)});
+                     mirroredCol(col, matrix.cols()), color);
         }
     }
 }

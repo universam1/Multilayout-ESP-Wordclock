@@ -5,6 +5,9 @@
 #include "Modes/ModeTable.h"
 #include "NeoMultiFeature.hpp"
 #include "OpenWeatherMap.h"
+#if defined(CONFIG_IDF_TARGET_ESP32)
+#include "ParallelLedStripAdapter.h"
+#endif
 #include "Render/DisplayPolicy.h"
 #include "SensitiveData.h"
 #include "TelnetLog.h"
@@ -288,6 +291,16 @@ void ClockWork::initLedStrip(uint8_t num) {
         activeLedStrip = new RgbLedStripAdapter<NeoEsp8266BitBangWs2812xMethod>(
             ledCount, G.hardwarePins.led);
     }
+#elif defined(LED_STRAND_PINS) && defined(CONFIG_IDF_TARGET_ESP32)
+    static const uint8_t strandPins[] = {LED_STRAND_PINS};
+    static const uint16_t strandLengths[] = {LED_STRAND_LENGTHS};
+    static_assert(sizeof(strandPins) <= 8, "the ESP32 has 8 RMT channels");
+    static_assert(sizeof(strandLengths) / sizeof(uint16_t) ==
+                      sizeof(strandPins),
+                  "one length per strand pin");
+    activeLedStrip = new ParallelLedStripAdapter(
+        ledCount, strandPins, strandLengths, sizeof(strandPins), LED_DITHERING,
+        LED_MAX_MILLIAMPS);
 #else
 #if defined(ESP32)
     pinMode(G.hardwarePins.led, OUTPUT);
@@ -1336,6 +1349,11 @@ void ClockWork::setItIs(uint8_t min, const uint8_t offsetHour) {
 void ClockWork::setClock() {
     uint8_t offsetHour = 0;
     bool fullHour = 0;
+
+    if (usedClockType->showTime(_hour, _minute,
+                                DetermineIfItIsIsShown(_minute))) {
+        return;
+    }
 
     setMinute(_minute, offsetHour, fullHour);
     setHour(_hour + offsetHour, fullHour);

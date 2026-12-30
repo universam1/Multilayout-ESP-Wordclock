@@ -88,6 +88,14 @@ public:
 
     virtual LanguageAbbreviation usedLang() = 0;
 
+    /*
+     * Layouts with a grammar of their own draw the whole sentence here and
+     * return true. The others are composed word by word by ClockWork.
+     */
+    virtual bool showTime(uint8_t hour, uint8_t minute, bool itIs) {
+        return false;
+    }
+
     virtual bool supportsSecondsFrame() { return true; }
 
     virtual inline uint8_t numPixelsFrameMatrix() {

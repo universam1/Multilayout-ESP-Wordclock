@@ -43,6 +43,7 @@
     X(Ger11x11V2, 21, _de11x11V2, "de-11-11-v2")                               \
     X(Ger11x11V3, 22, _de11x11V3, "de-11-11-v3")                               \
     X(Ger13x13, 23, _de13x13, "de-13-13")                                      \
+    X(Ger15x15, 34, _de15x15, "de-15-15")                                      \
     X(Ger16x8, 24, _de16x8, "de-16-8")                                         \
     X(Ger16x18, 25, _de16x18, "de-16-18")                                      \
     X(Ger22x11Weather, 26, _de22x11Weather, "de-22-11-weather")                \

@@ -29,6 +29,26 @@
 #define SCL_PIN_ESP8266 D1
 
 //--------------------------------------------------------------------------
+// Parallel LED strands (classic ESP32 only)
+//--------------------------------------------------------------------------
+/*
+ * With LED_STRAND_PINS defined, the LED chain is split over up to 8 data pins
+ * and LED_PIN as well as the pin set in the web interface are ignored. The
+ * lengths are consecutive pieces of the chain, the last pin takes the rest.
+ * RGBW strips are not supported in this mode.
+ *
+ * Default: 15 vertical strips of 30 LEDs on 8 pins, two columns per pin, wired
+ * as a U that starts at the bottom.
+ *
+ * LED_DITHERING adds 2 bit of brightness resolution. LED_MAX_MILLIAMPS dims
+ * the whole frame if its estimated current would exceed this (0 = no limit).
+ */
+#define LED_STRAND_PINS 16, 17, 18, 19, 21, 22, 23, 25
+#define LED_STRAND_LENGTHS 60, 60, 60, 60, 60, 60, 60, 30
+#define LED_DITHERING true
+#define LED_MAX_MILLIAMPS 4500
+
+//--------------------------------------------------------------------------
 // Front panel layout
 //--------------------------------------------------------------------------
 /**********************/
@@ -38,7 +58,7 @@
 // #define DEFAULT_LAYOUT Ger10x11
 // 10 rows, 11 LEDs per row + 4 LEDs for minutes
 //
-#define DEFAULT_LAYOUT Ger10x11Alternative
+// #define DEFAULT_LAYOUT Ger10x11Alternative
 // 10 rows, each 11 LED's per row + 4 LED's for minutes, with modified
 // layout for extra words in the matrix from the Github user @dbambus
 //
@@ -72,6 +92,10 @@
 // #define DEFAULT_LAYOUT Ger22x11Weather
 // 22 rows, each 11 LED's per row, with weather forecast on overall 242 LED's
 // based on design of Github user @Eisbaeeer
+//
+#define DEFAULT_LAYOUT Ger15x15
+// 15 rows, each 15 letters, southern German, every minute in words
+// (grid from universam1/wortuhr-generator)
 //
 // #define DEFAULT_LAYOUT Ger16x8
 // 16 rows, each 8 LED's per row, based on a 16x16 presoldered WS2812b matrix
@@ -258,7 +282,7 @@
  * Changing this setting in the web interface writes the new value to EEPROM
  * and resizes the LED strip immediately; no restart is needed.
  */
-#define DEFAULT_BUILDTYPE BuildTypeDef::Normal
+#define DEFAULT_BUILDTYPE BuildTypeDef::DoubleRes
 
 //--------------------------------------------------------------------------
 // Specify settings for automatic brightness control
@@ -311,7 +335,7 @@
  *
  * Valid values [0 ... 65536]
  */
-#define SERNR 510
+#define SERNR 511
 //--------------------------------------------------------------------------
 // Toggle Serial DEBUG Output
 //--------------------------------------------------------------------------
@@ -448,7 +472,7 @@
 #define MIRROR_FRONT_VERTICAL false
 #define MIRROR_FRONT_HORIZONTAL false
 #define EXTRA_LED_PER_ROW false
-#define FLIP_HORIZONTAL_VERTICAL false
+#define FLIP_HORIZONTAL_VERTICAL true
 #define MEANDER_ROWS true
 
 //--------------------------------------------------------------------------
