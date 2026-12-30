@@ -104,7 +104,43 @@ public:
         return out;
     }
 
+    /*
+     * ClockWork asks on every pass of the main loop. Composing the sentence
+     * allocates and searches the grid, so it is done once per change and the
+     * result copied back otherwise.
+     */
     bool showTime(const TimeFace &time) override {
+        const uint32_t key[2] = {
+            static_cast<uint32_t>((time.dayOfYear * 1440UL) + time.hour * 60UL +
+                                  time.minute),
+            static_cast<uint32_t>(time.weekday | (time.vary << 8) |
+                                  (time.itIs << 16))};
+        if (cached && key[0] == cachedKey[0] && key[1] == cachedKey[1]) {
+            memcpy(frontMatrix, cachedMatrix, sizeof cachedMatrix);
+            memcpy(frontWordId, cachedWordId, sizeof cachedWordId);
+            return true;
+        }
+        compose(time);
+        cached = true;
+        cachedKey[0] = key[0];
+        cachedKey[1] = key[1];
+        memcpy(cachedMatrix, frontMatrix, sizeof cachedMatrix);
+        memcpy(cachedWordId, frontWordId, sizeof cachedWordId);
+        compositions++;
+        return true;
+    }
+
+    /* How often a sentence was composed; for the tests. */
+    uint32_t composed() const { return compositions; }
+
+private:
+    bool cached = false;
+    uint32_t cachedKey[2] = {0, 0};
+    uint32_t cachedMatrix[15] = {0};
+    uint8_t cachedWordId[15][MAX_COL_SIZE] = {{0}};
+    uint32_t compositions = 0;
+
+    void compose(const TimeFace &time) {
         const std::vector<std::string> list = wordings(time.hour, time.minute);
         uint32_t seed =
             (time.dayOfYear * 1440UL) + time.hour * 60UL + time.minute;
@@ -129,9 +165,9 @@ public:
                 place(greeting, id, "MAHLZEIT", true);
             }
         }
-        return true;
     }
 
+public:
     /* The light colour of the minute drawn last, as HSB hue and saturation. */
     void variedColor(float &hue, float &saturation) override {
         // warm white, white, amber, green, blue
