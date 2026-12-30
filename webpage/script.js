@@ -93,6 +93,7 @@ const CMD = {
 	SET_FIRE: 111,
 	SET_TELNET: 112,
 	SET_LED_OUTPUT: 113,
+	SET_VARIATION: 114,
 	SPEED: 152,
 
 	// Requests
@@ -450,6 +451,10 @@ function initWebsocket() {
 				document.getElementById("led-milliamps").value = data.ledMaxMilliamps;
 				document.getElementById("led-gamma").value = data.ledGamma;
 				enableSpecific("specific-led-strands", data.ledStrands);
+				for (let bit = 0; bit < 4; bit++) {
+					document.getElementById(`vary-${bit}`).checked = (data.variation >> bit) & 1;
+				}
+				enableSpecific("specific-variation", data.hasVariation);
 				enableSpecific("specific-single-strip", !data.ledStrands);
 				document.getElementById("power-button-pin").value = data.powerButtonPin;
 				document.getElementById("mode-button-pin").value = data.modeButtonPin;
@@ -1362,6 +1367,17 @@ document.addEventListener("DOMContentLoaded", function() {
 			debugMessage(`SecondsFrameLedCount${debugMessageReconfigured}`);
 		});
 	}
+
+	const varySwitches = [0, 1, 2, 3].map((bit) => document.getElementById(`vary-${bit}`));
+	varySwitches.forEach((element) => {
+		if (element) {
+			element.addEventListener("change", function() {
+				const flags = varySwitches.reduce((sum, el, bit) => sum + (el.checked ? 1 << bit : 0), 0);
+				sendCmd(CMD.SET_VARIATION, nstr(flags));
+				debugMessage(`Variation${debugMessageReconfigured}`);
+			});
+		}
+	});
 
 	["led-dither", "led-milliamps", "led-gamma"].forEach((id) => {
 		const element = document.getElementById(id);

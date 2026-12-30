@@ -77,6 +77,9 @@ private:
     WordclockChanges changesInClockface();
     void calcClockface();
     void setClock();
+
+    uint8_t m_weekday = 0;
+    uint16_t m_dayOfYear = 0;
     void setDaytimeWords(uint8_t hour);
     void setItIs(uint8_t min, const uint8_t offsetHour);
     bool DetermineIfItIsIsShown(const uint8_t min);

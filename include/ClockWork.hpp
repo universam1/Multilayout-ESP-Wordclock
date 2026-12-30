@@ -1349,8 +1349,10 @@ void ClockWork::setClock() {
     uint8_t offsetHour = 0;
     bool fullHour = 0;
 
-    if (usedClockType->showTime(_hour, _minute,
-                                DetermineIfItIsIsShown(_minute))) {
+    const TimeFace face = {_hour,       _minute,
+                           m_weekday,   m_dayOfYear,
+                           G.variation, DetermineIfItIsIsShown(_minute)};
+    if (usedClockType->showTime(face)) {
         return;
     }
 
@@ -1443,6 +1445,9 @@ void ClockWork::clearClockByProgInit() {
 //------------------------------------------------------------------------------
 
 void ClockWork::loop(struct tm &tm) {
+    m_weekday = tm.tm_wday;
+    m_dayOfYear = tm.tm_yday;
+
     unsigned long currentMillis = millis();
     countMillisSpeed += currentMillis - previousMillis;
     previousMillis = currentMillis;
@@ -1533,7 +1538,7 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_REQUEST_CONFIG_VALUES: {
-        DynamicJsonDocument config(1792);
+        DynamicJsonDocument config(1920);
         config["command"] = "config";
         config["ssid"] = network.getSSID();
         config["timeserver"] = G.timeserver;
@@ -1587,6 +1592,8 @@ void ClockWork::loop(struct tm &tm) {
 #else
         config["ledStrands"] = false;
 #endif
+        config["hasVariation"] = usedClockType->hasVariation();
+        config["variation"] = G.variation;
         config["ledDitherBits"] = G.ledDitherBits;
         config["ledMaxMilliamps"] = G.ledMaxMilliamps;
         config["ledGamma"] = G.ledGamma;
@@ -1729,6 +1736,7 @@ void ClockWork::loop(struct tm &tm) {
     case COMMAND_SET_AUTO_BRIGHT:
     case COMMAND_SET_WHITETYPE:
     case COMMAND_SET_LED_OUTPUT:
+    case COMMAND_SET_VARIATION:
     case COMMAND_SET_TIME_MANUAL:
     case COMMAND_SET_LAYOUT_VARIANT: {
         eeprom::write();

@@ -100,7 +100,8 @@
 // based on design of Github user @Eisbaeeer
 //
 #define DEFAULT_LAYOUT Ger15x15
-// 15 rows, each 15 letters, southern German, every minute in words
+// 15 rows, each 15 letters, southern German, 24 h, every minute in words,
+// wording, opening and colour change every minute
 // (grid from universam1/wortuhr-generator)
 //
 // #define DEFAULT_LAYOUT Ger16x8
@@ -341,7 +342,7 @@
  *
  * Valid values [0 ... 65536]
  */
-#define SERNR 511
+#define SERNR 512
 //--------------------------------------------------------------------------
 // Toggle Serial DEBUG Output
 //--------------------------------------------------------------------------

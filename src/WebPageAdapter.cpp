@@ -563,6 +563,16 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 
             //------------------------------------------------------------------------------
 
+        case COMMAND_SET_VARIATION: {
+            const uint32_t flags = split(payload, length, 3);
+            if (flags <= VARY_ALL) {
+                G.variation = flags;
+            }
+            break;
+        }
+
+            //------------------------------------------------------------------------------
+
         case COMMAND_SET_LED_OUTPUT: {
             const uint32_t bits = split(payload, length, 3);
             const uint32_t milliamps = split(payload, length, 6, 4);

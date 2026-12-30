@@ -308,7 +308,14 @@ struct GLOBAL {
     uint8_t ledDitherBits;    // parallel strands only
     uint16_t ledMaxMilliamps; // parallel strands only
     uint8_t ledGamma;         // parallel strands only
+    uint8_t variation;        // VARY_ flags, layouts with hasVariation()
 };
+
+constexpr uint8_t VARY_WORDING = 1;
+constexpr uint8_t VARY_OPENING = 2;
+constexpr uint8_t VARY_COLOR = 4;
+constexpr uint8_t VARY_GREETINGS = 8;
+constexpr uint8_t VARY_ALL = 15;
 
 constexpr uint16_t LED_MILLIAMPS_MIN = 500;
 constexpr uint16_t LED_MILLIAMPS_MAX = 9999;
@@ -463,6 +470,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_FIRE = 111,
     COMMAND_SET_TELNET = 112,
     COMMAND_SET_LED_OUTPUT = 113,
+    COMMAND_SET_VARIATION = 114,
 
     COMMAND_SPEED = 152,
 

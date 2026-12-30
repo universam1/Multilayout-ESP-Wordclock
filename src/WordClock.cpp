@@ -85,6 +85,7 @@ void ensureEffectSpeed();
 void ensureMinuteVariant();
 void ensureWhiteType();
 void ensureLedOutput();
+void ensureVariation();
 void ensureMinuteLedCount();
 void ensureWeatherData();
 
@@ -444,6 +445,14 @@ void ensureWhiteType() {
 
 //------------------------------------------------------------------------------
 
+void ensureVariation() {
+    if (G.variation > VARY_ALL) {
+        G.variation = VARY_ALL;
+    }
+}
+
+//------------------------------------------------------------------------------
+
 void ensureLedOutput() {
     if (ledOutputIsValid(G.ledDitherBits, G.ledMaxMilliamps, G.ledGamma)) {
         return;
@@ -525,6 +534,7 @@ void setup() {
     ensureBuildType();
     ensureWhiteType();
     ensureLedOutput();
+    ensureVariation();
     ensureMinuteLedCount();
 
     //-------------------------------------
@@ -659,6 +669,7 @@ void setup() {
         G.ledDitherBits = LED_DITHER_BITS;
         G.ledMaxMilliamps = LED_MAX_MILLIAMPS;
         G.ledGamma = LED_GAMMA;
+        G.variation = VARY_ALL;
 
         G.bootLedBlink = false;
         G.bootLedSweep = BOOT_LEDSWEEP;

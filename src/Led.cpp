@@ -161,6 +161,11 @@ uint8_t Led::getCurrentManualBrightnessSetting() {
 HsbColor Led::getColorbyPositionWithAppliedBrightness(ColorPosition position) {
     HsbColor color = G.color[position];
 
+    if (position == Foreground && G.prog == COMMAND_MODE_WORD_CLOCK &&
+        (G.variation & VARY_COLOR) && usedClockType->hasVariation()) {
+        usedClockType->variedColor(color.H, color.S);
+    }
+
     if (G.autoBrightEnabled == 1) {
         color.B = setBrightnessAuto(color.B);
     } else {

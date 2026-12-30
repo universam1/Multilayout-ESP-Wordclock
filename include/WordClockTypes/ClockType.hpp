@@ -21,6 +21,15 @@ enum class LanguageAbbreviation {
     TR
 };
 
+struct TimeFace {
+    uint8_t hour; // 0 to 23
+    uint8_t minute;
+    uint8_t weekday; // 0 = Sunday
+    uint16_t dayOfYear;
+    uint8_t vary; // VARY_ flags
+    bool itIs;    // whether the opening lights up
+};
+
 class ClockType {
 public:
     virtual void setFrontMatrixWord(const uint8_t row, const uint8_t colStart,
@@ -92,9 +101,12 @@ public:
      * Layouts with a grammar of their own draw the whole sentence here and
      * return true. The others are composed word by word by ClockWork.
      */
-    virtual bool showTime(uint8_t hour, uint8_t minute, bool itIs) {
-        return false;
-    }
+    virtual bool showTime(const TimeFace &time) { return false; }
+
+    /* Whether wording, opening, colour and greetings can vary. */
+    virtual bool hasVariation() { return false; }
+
+    virtual void variedColor(float &hue, float &saturation) {}
 
     virtual bool supportsSecondsFrame() { return true; }
 
