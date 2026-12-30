@@ -1346,18 +1346,6 @@ void ClockWork::setItIs(uint8_t min, const uint8_t offsetHour) {
 //------------------------------------------------------------------------------
 
 void ClockWork::setClock() {
-    const FaceKey key =
-        currentFaceKey(_hour, _minute, m_weekday, m_dayOfYear);
-    if (m_faceCache.restore(key)) {
-        return;
-    }
-    composeClock();
-    m_faceCache.store(key);
-}
-
-//------------------------------------------------------------------------------
-
-void ClockWork::composeClock() {
     uint8_t offsetHour = 0;
     bool fullHour = 0;
 
