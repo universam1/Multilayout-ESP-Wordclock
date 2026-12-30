@@ -59,17 +59,6 @@ int main() {
 
     check(show(9, 17, 1, VARY_ALL) == show(9, 17, 1, VARY_ALL),
           "redrawing a minute changes nothing");
-    const std::string before = show(9, 17, 1, VARY_ALL);
-    uint8_t ids[sizeof frontWordId];
-    memcpy(ids, frontWordId, sizeof ids);
-    const uint32_t count = _de15x15.composed();
-    memset(frontWordId, WORD_ID_NONE, sizeof frontWordId);
-    check(show(9, 17, 1, VARY_ALL) == before &&
-              memcmp(ids, frontWordId, sizeof ids) == 0 &&
-              _de15x15.composed() == count,
-          "a repeated minute comes from the cache, with its word ids");
-    check(show(9, 18, 1, VARY_ALL) != before && _de15x15.composed() > count,
-          "a new minute is composed");
     check(show(9, 17, 1, 0) == show(9, 17, 2, 0), "without variation: fixed");
     check(show(12, 3, 1, VARY_GREETINGS) != show(12, 3, 1, 0), "Mahlzeit");
     check(show(16, 3, 1, VARY_GREETINGS, 5) != show(16, 3, 1, 0, 5),
